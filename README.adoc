@@ -1,0 +1,18 @@
+= Possible false positive warning showcase
+
+Possible false-positive showcase for an unreachable trait visibility statement.
+
+Implementation notes:
+
+* Trait `IntoSetExpr` is defined in private module `into_set_expr` with all implementations.
+* Trait is never re-exported from main lib module/
+* Function `query` accepts anything, which implements `IntoSetExpr`, which limited to it's implementation.
+* Trait task is to wrap into enum and box values.
+* `sqlparser` crate could be replaced with any other external implementation to the crate, and trait implementation can be defined to any other similar implementation
+
+Possible false-positive in the compiler version `rustc 1.94.0 (4a4ef493e 2026-03-02)` (stable)
+
+when trait visibility is defined to:
+
+* `pub` => no warning emitted, even module `into_set_expr` is still private and trait isn't accessible to anyone outside the outer module.
+* `pub(super)` => emits warning `trait `IntoSetExpr` is more private than the item `query`
